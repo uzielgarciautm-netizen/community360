@@ -1,0 +1,204 @@
+{
+  "info": {
+    "name": "COMMUNITY 360 · Uziel (TiDB Cloud + Upstash Redis)",
+    "description": "Colección oficial de 14 endpoints REST + Pruebas en vivo A, B, C y D sobre TiDB Cloud Starter y Upstash Redis.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "docentePassword", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "idPrueba", "value": "I9000001" }
+  ],
+  "item": [
+    {
+      "name": "1. Salud y Autenticación",
+      "item": [
+        {
+          "name": "01. GET /api/salud (TiDB + Redis)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/salud"
+          }
+        },
+        {
+          "name": "02. POST /api/auth/login (Docente lizandro.reyes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.token) { pm.collectionVariables.set('token', json.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"lizandro.reyes@utmetropolitana.edu.mx\",\n  \"password\": \"{{docentePassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "03. GET /api/auth/me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "04. POST /api/auth/logout (Revoca jti en Redis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Métricas (Redis en Vivo + TiDB Histórico)",
+      "item": [
+        {
+          "name": "05. GET /api/metricas/vivo (Redis)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/metricas/vivo"
+          }
+        },
+        {
+          "name": "06. GET /api/metricas/resumen (TiDB)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/metricas/resumen"
+          }
+        },
+        {
+          "name": "07. GET /api/metricas/demografia (TiDB)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/metricas/demografia"
+          }
+        },
+        {
+          "name": "08. GET /api/metricas/actividad (TiDB)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/metricas/actividad"
+          }
+        },
+        {
+          "name": "09. GET /api/metricas/retencion (TiDB)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/metricas/retencion"
+          }
+        },
+        {
+          "name": "10. GET /api/metricas/geografia (TiDB · Solo consentimiento y k>=5)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/metricas/geografia"
+          }
+        },
+        {
+          "name": "11. GET /api/interacciones (Listado filtrable)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/interacciones?limite=20"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pruebas en Vivo Pantalla Dividida (Sección 12.1)",
+      "item": [
+        {
+          "name": "Prueba A · POST /api/interacciones (Usuario existente U000001 -> +1 en vivo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.interaccion && json.interaccion.id_interaccion) {",
+                  "  pm.collectionVariables.set('idPrueba', json.interaccion.id_interaccion);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U000001\",\n  \"canal\": \"discord\",\n  \"tema\": \"arte_comisiones\",\n  \"tipo\": \"mensaje\",\n  \"texto\": \"Abriendo comisiones ilustradas para el evento de la comunidad\",\n  \"sentimiento\": 0.88,\n  \"dispositivo\": \"web\",\n  \"reacciones_recibidas\": 6,\n  \"etiquetas\": [\"arte\", \"comision\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/interacciones"
+          }
+        },
+        {
+          "name": "Prueba B · PUT /api/interacciones/{{idPrueba}} (Cambia tema y sentimiento)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tema\": \"eventos_convenciones\",\n  \"sentimiento\": -0.45,\n  \"reacciones_recibidas\": 11\n}"
+            },
+            "url": "{{baseUrl}}/api/interacciones/{{idPrueba}}"
+          }
+        },
+        {
+          "name": "Prueba C · DELETE /api/interacciones/{{idPrueba}} (Vuelve al conteo inicial 207)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/interacciones/{{idPrueba}}"
+          }
+        },
+        {
+          "name": "Prueba D (Extra) · POST con usuario huérfano U005997 (Recibe 409 por FK de TiDB)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": \"U005997\",\n  \"canal\": \"discord\",\n  \"tema\": \"videojuegos\",\n  \"tipo\": \"mensaje\",\n  \"texto\": \"Prueba de llave foránea con usuario inexistente\",\n  \"sentimiento\": 0.15,\n  \"dispositivo\": \"android\"\n}"
+            },
+            "url": "{{baseUrl}}/api/interacciones"
+          }
+        }
+      ]
+    }
+  ]
+}

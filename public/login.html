@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión | COMMUNITY 360</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=uz6">
+  <script src="/js/auth.js?v=uz6" defer></script>
+</head>
+<body class="cuerpo-login-portal">
+  <!-- Esferas pastel suaves y ondas de seda del tema principal -->
+  <div class="esfera-ambiente esf-cian" aria-hidden="true"></div>
+  <div class="esfera-ambiente esf-orquidea" aria-hidden="true"></div>
+  <div class="esfera-ambiente esf-lavanda" aria-hidden="true"></div>
+
+  <svg class="ondas-seda-fondo" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-100,250 C260,110 520,430 900,270 C1180,150 1340,330 1560,210" fill="none" stroke="rgba(168,85,247,0.16)" stroke-width="1.6"/>
+    <path d="M-100,305 C280,165 540,485 920,325 C1200,205 1360,385 1560,265" fill="none" stroke="rgba(34,211,238,0.22)" stroke-width="1.6"/>
+    <path d="M-100,660 C240,520 590,790 980,610 C1220,500 1380,680 1560,590" fill="none" stroke="rgba(236,72,153,0.15)" stroke-width="1.5"/>
+  </svg>
+
+  <main class="portal-central-login">
+    <!-- Medallón superior flotante con el emblema triangular de la app -->
+    <div class="medallon-marca-portal">
+      <div class="emblema-circular-portal" aria-hidden="true">
+        <svg viewBox="0 0 52 52" fill="none">
+          <circle cx="26" cy="26" r="24" fill="#231E3D"/>
+          <path d="M16 14L39 26L16 38V14Z" stroke="url(#gradPortalLogo)" stroke-width="3.4" stroke-linejoin="round"/>
+          <path d="M20 20L31 26L20 32V20Z" fill="rgba(34,211,238,0.35)"/>
+          <defs>
+            <linearGradient id="gradPortalLogo" x1="16" y1="14" x2="39" y2="38" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#22D3EE"/>
+              <stop offset="0.52" stop-color="#D946EF"/>
+              <stop offset="1" stop-color="#EC4899"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="insignia-utm-portal">UNIVERSIDAD TECNOLÓGICA METROPOLITANA</span>
+      <h1 class="titulo-portal">Community <span>360</span></h1>
+      <p class="subtitulo-portal">Pulso, bienestar y participación de tu comunidad en un solo lugar</p>
+    </div>
+
+    <!-- Cápsula central de cristal esmerilado -->
+    <section class="capsula-formulario-portal" aria-labelledby="encabezado-acceso">
+      <h2 id="encabezado-acceso" class="oculto-accesible">Acceso a tu cuenta</h2>
+
+      <form id="form-login" novalidate>
+        <div class="campo-portal">
+          <label for="input-usuario">Usuario o correo institucional</label>
+          <div class="input-capsula-portal">
+            <span class="icono-campo-portal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="input-usuario"
+              name="usuario"
+              placeholder="Tu usuario o correo @utmetropolitana.edu.mx"
+              autocomplete="username"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="campo-portal">
+          <label for="input-password">Contraseña</label>
+          <div class="input-capsula-portal">
+            <span class="icono-campo-portal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input
+              type="password"
+              id="input-password"
+              name="password"
+              placeholder="Escribe tu contraseña"
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" id="btn-mostrar-clave" class="btn-ojo-cristal" aria-label="Mostrar contraseña">
+              <svg id="svg-ojo-ver" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg id="svg-ojo-ocultar" class="oculto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.4 0-10-7-10-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="2" y1="2" x2="22" y2="22" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="alerta-login" class="alerta-cristal oculto" role="alert"></div>
+
+        <button type="submit" id="btn-entrar" class="btn-portal-entrar">
+          <span id="spinner-login" class="spinner-mini oculto" aria-hidden="true"></span>
+          <span id="texto-btn-login">Entrar al panel</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Tres píldoras flotantes inferiores estilo anillos del dashboard -->
+    <footer class="franja-indicadores-portal" aria-label="Pilares de la plataforma">
+      <div class="pildora-portal">
+        <span class="aro-pildora magenta"></span>
+        <span>Actividad en vivo</span>
+      </div>
+      <div class="pildora-portal">
+        <span class="aro-pildora cian"></span>
+        <span>Cuidado de miembros</span>
+      </div>
+      <div class="pildora-portal">
+        <span class="aro-pildora violeta"></span>
+        <span>Privacidad protegida</span>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

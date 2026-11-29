@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+depurados/
+etl/depurados/
+*.csv
+etl/*.csv
+proyecto.md
+fase1.md
+fase2.md
+community_360_fase_*.md
+.DS_Store
+npm-debug.log*
+.vercel
+.vercel/

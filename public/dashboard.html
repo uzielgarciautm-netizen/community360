@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Principal | COMMUNITY 360</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/estilos.css?v=uz6">
+  <script src="/vendor/chartjs/chart.umd.js" defer></script>
+  <script src="/vendor/leaflet/leaflet.js" defer></script>
+  <script src="/vendor/socketio/socket.io.min.js" defer></script>
+  <script src="/js/auth.js?v=uz6" defer></script>
+  <script src="/js/dashboard.js?v=uz6" defer></script>
+</head>
+
+<body class="cuerpo-dashboard-iridiscente">
+  <!-- Barra superior animada cuando una consulta o filtro está cargando -->
+  <div id="barra-progreso-top" class="barra-progreso-top oculto" aria-hidden="true">
+    <div class="relleno-progreso-top"></div>
+  </div>
+
+  <!-- Pantalla de carga inicial elegante si el servidor tarda en responder -->
+  <div id="velo-carga-inicial" class="velo-carga-inicial" role="status" aria-live="polite">
+    <div class="tarjeta-cargador-cristal">
+      <div class="orbita-doble-spinner" aria-hidden="true">
+        <span class="aro-ext"></span>
+        <span class="aro-int"></span>
+        <svg viewBox="0 0 36 36" fill="none" class="prisma-centro-carga">
+          <path d="M9 7L29 18L9 29V7Z" stroke="#231E3D" stroke-width="2.8" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <strong>Preparando tu panel</strong>
+      <p id="texto-estado-carga">Reuniendo indicadores y actividad reciente de la comunidad...</p>
+      <div class="pista-shimmer-carga" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+  <svg class="ondas-seda-fondo" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-120,220 C240,90 540,420 920,250 C1180,130 1350,310 1560,190" fill="none" stroke="rgba(168,85,247,0.13)"
+      stroke-width="1.4" />
+    <path d="M-120,270 C260,140 560,470 940,300 C1200,180 1370,360 1560,240" fill="none" stroke="rgba(34,211,238,0.18)"
+      stroke-width="1.4" />
+    <path d="M-120,690 C250,550 610,820 1000,630 C1240,520 1390,700 1560,610" fill="none" stroke="rgba(236,72,153,0.12)"
+      stroke-width="1.4" />
+  </svg>
+
+  <div class="armazon-app">
+    <!-- BARRA LATERAL IZQUIERDA -->
+    <aside class="barra-lateral" id="barra-lateral">
+      <div class="cabecera-sidebar">
+        <div class="logo-prisma-sidebar">
+          <svg viewBox="0 0 46 46" fill="none" aria-hidden="true">
+            <path d="M6 6L39 23L6 40V6Z" stroke="#231E3D" stroke-width="3.5" stroke-linejoin="round" />
+            <path d="M12 14L29 23L12 32V14Z" fill="url(#gradSideLogo)" />
+            <defs>
+              <linearGradient id="gradSideLogo" x1="12" y1="14" x2="29" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#22D3EE" />
+                <stop offset="1" stop-color="#EC4899" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="texto-logo-sidebar">
+            <span class="marca-principal">Community360</span>
+            <small>Pulso y comunidad</small>
+          </div>
+        </div>
+      </div>
+
+      <nav class="menu-lateral" aria-label="Secciones del sistema">
+        <button type="button" class="item-nav activo" data-vista="resumen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>Panel general</span>
+        </button>
+
+        <button type="button" class="item-nav" data-vista="pulso">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h4l3-8 4 16 3-8h4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Pulso en vivo</span>
+          <em class="chip-menu vivo" id="badge-nav-vivo">207</em>
+        </button>
+
+        <button type="button" class="item-nav" data-vista="estadisticas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 20V10M12 20V4M6 20v-6" stroke-linecap="round" />
+          </svg>
+          <span>Estadísticas</span>
+        </button>
+
+        <button type="button" class="item-nav" data-vista="explorador">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+          </svg>
+          <span>Explorador</span>
+        </button>
+
+        <button type="button" class="item-nav" data-vista="lideres">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span>Líderes</span>
+        </button>
+
+        <button type="button" class="item-nav" data-vista="retencion">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+          <span>Retención</span>
+          <em class="chip-menu alerta" id="badge-nav-riesgo">421</em>
+        </button>
+
+        <button type="button" class="item-nav" data-vista="geografia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18z" />
+          </svg>
+          <span>Sedes y calidad</span>
+        </button>
+      </nav>
+
+      <div class="bloque-estado-sidebar">
+        <div class="fila-motor-sidebar">
+          <span class="punto-motor conectado" id="punto-ws"></span>
+          <strong id="texto-estado-ws">Transmisión activa</strong>
+        </div>
+        <small id="subtexto-motores">Actualización instantánea</small>
+      </div>
+
+      <button type="button" id="btn-cerrar-sesion" class="btn-logout-sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span>Cerrar sesión</span>
+      </button>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="contenedor-principal">
+      <header class="barra-superior">
+        <div class="titulo-vista-activa">
+          <button type="button" id="btn-menu-movil" class="btn-icono-top solo-movil" aria-label="Abrir menú">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="titulo-vista">Vista Ejecutiva 360°</h1>
+            <p id="subtitulo-vista">Panorama integral de participación en vivo, bienestar y crecimiento de la comunidad
+            </p>
+          </div>
+        </div>
+
+        <div class="acciones-barra-superior">
+          <form id="form-busqueda-top" class="buscador-cristal-top" role="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+            </svg>
+            <input type="search" id="input-busqueda-top" placeholder="Buscar miembro, tema o canal...">
+          </form>
+
+          <div class="indicador-balance-top" title="Participaciones activas al instante">
+            <span class="etiqueta-balance-top">Actividad en vivo</span>
+            <strong id="top-contador-vivo">207 eventos</strong>
+          </div>
+
+          <div class="perfil-top">
+            <div class="avatar-silueta" id="avatar-iniciales">UG</div>
+            <div class="datos-perfil-top">
+              <strong id="nombre-usuario-top">uziel.garcia</strong>
+              <span id="rol-usuario-top">admin</span>
+            </div>
+          </div>
+
+          <div class="envoltorio-campana">
+            <button type="button" id="btn-campana" class="btn-icono-top" title="Novedades en tiempo real">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span class="globo-campana oculto" id="globo-campana">0</span>
+            </button>
+
+            <div id="bandeja-eventos" class="bandeja-eventos oculto">
+              <div class="cabecera-bandeja">
+                <strong>Novedades en vivo</strong>
+                <button type="button" id="btn-limpiar-eventos" class="btn-texto-sutil">Limpiar</button>
+              </div>
+              <ul id="lista-bandeja-eventos" class="lista-bandeja-eventos">
+                <li class="vacio-bandeja">Sin movimientos nuevos por ahora.</li>
+              </ul>
+            </div>
+          </div>
+
+          <button type="button" id="btn-refrescar-todo" class="btn-icono-top" title="Actualizar indicadores">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================================================================
+           VISTA 1 · PANEL GENERAL
+           ================================================================== -->
+      <section class="vista-seccion activa" id="vista-resumen">
+        <div class="fila-bento-superior">
+          <article class="tarjeta-cristal tarjeta-anillos-triples">
+            <div class="cinta-fuente-tarjeta">
+              <span class="insignia-fuente mixta">PULSO GENERAL DE LA COMUNIDAD</span>
+              <span class="nota-cinta">Indicadores clave de bienestar y confianza</span>
+            </div>
+
+            <div class="rejilla-tres-anillos">
+              <div class="item-anillo-kpi">
+                <div class="anillo-svg-wrap">
+                  <svg viewBox="0 0 120 120" class="svg-anillo-progreso">
+                    <defs>
+                      <linearGradient id="gradAnillo1" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#F472B6" />
+                        <stop offset="55%" stop-color="#D946EF" />
+                        <stop offset="100%" stop-color="#7C3AED" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="fondo-anillo" cx="60" cy="60" r="46" />
+                    <circle class="relleno-anillo" cx="60" cy="60" r="46" fill="url(#gradAnillo1)"
+                      fill-opacity="0.16" />
+                    <circle id="trazo-anillo-pos" class="trazo-anillo" cx="60" cy="60" r="46" stroke="url(#gradAnillo1)"
+                      stroke-dasharray="289" stroke-dashoffset="115" />
+                  </svg>
+                  <strong class="valor-centro-anillo" id="val-anillo-pos">75%</strong>
+                </div>
+                <div class="texto-anillo-kpi">
+                  <h3>Tono positivo</h3>
+                  <p id="desc-anillo-pos">Conversaciones favorables registradas al momento.</p>
+                </div>
+              </div>
+
+              <div class="item-anillo-kpi">
+                <div class="anillo-svg-wrap">
+                  <svg viewBox="0 0 120 120" class="svg-anillo-progreso">
+                    <defs>
+                      <linearGradient id="gradAnillo2" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#E879F9" />
+                        <stop offset="55%" stop-color="#A855F7" />
+                        <stop offset="100%" stop-color="#6D28D9" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="fondo-anillo" cx="60" cy="60" r="46" />
+                    <circle class="relleno-anillo" cx="60" cy="60" r="46" fill="url(#gradAnillo2)"
+                      fill-opacity="0.16" />
+                    <circle id="trazo-anillo-act" class="trazo-anillo" cx="60" cy="60" r="46" stroke="url(#gradAnillo2)"
+                      stroke-dasharray="289" stroke-dashoffset="180" />
+                  </svg>
+                  <strong class="valor-centro-anillo" id="val-anillo-act">37%</strong>
+                </div>
+                <div class="texto-anillo-kpi">
+                  <h3>Miembros activos</h3>
+                  <p id="desc-anillo-act">Participación constante dentro de la comunidad.</p>
+                </div>
+              </div>
+
+              <div class="item-anillo-kpi">
+                <div class="anillo-svg-wrap">
+                  <svg viewBox="0 0 120 120" class="svg-anillo-progreso">
+                    <defs>
+                      <linearGradient id="gradAnillo3" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#EC4899" />
+                        <stop offset="50%" stop-color="#C026D3" />
+                        <stop offset="100%" stop-color="#22D3EE" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="fondo-anillo" cx="60" cy="60" r="46" />
+                    <circle class="relleno-anillo" cx="60" cy="60" r="46" fill="url(#gradAnillo3)"
+                      fill-opacity="0.16" />
+                    <circle id="trazo-anillo-cons" class="trazo-anillo" cx="60" cy="60" r="46"
+                      stroke="url(#gradAnillo3)" stroke-dasharray="289" stroke-dashoffset="46" />
+                  </svg>
+                  <strong class="valor-centro-anillo" id="val-anillo-cons">84%</strong>
+                </div>
+                <div class="texto-anillo-kpi">
+                  <h3>Privacidad</h3>
+                  <p id="desc-anillo-cons">Miembros con permiso de ubicación autorizado.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="tarjeta-cristal tarjeta-orbe-acciones">
+            <div class="cinta-fuente-tarjeta compacta">
+              <span class="insignia-fuente ws">EN VIVO · AL INSTANTE</span>
+            </div>
+
+            <div class="cuerpo-orbe-acciones">
+              <div class="orbe-esfera-violeta">
+                <div class="onda-interna-orbe"></div>
+                <strong id="orbe-total-interacciones">207</strong>
+                <span>Interacciones</span>
+              </div>
+
+              <div class="panel-botones-mini-oscuros">
+                <div class="fila-cinco-tiles" role="group" aria-label="Filtro rápido por tipo">
+                  <button type="button" class="tile-oscuro activo" data-filtro-tipo="" title="Ver todos">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M18 20V10M12 20V4M6 20v-6" />
+                    </svg>
+                    <span>Todo</span>
+                  </button>
+                  <button type="button" class="tile-oscuro" data-filtro-tipo="mensaje" title="Mensajes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>Msj</span>
+                  </button>
+                  <button type="button" class="tile-oscuro" data-filtro-tipo="comentario" title="Comentarios">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 8h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2v4l-4-4H9a2 2 0 0 1-2-2v-1" />
+                    </svg>
+                    <span>Com.</span>
+                  </button>
+                  <button type="button" class="tile-oscuro" data-filtro-tipo="reaccion" title="Reacciones">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                    <span>Reac.</span>
+                  </button>
+                  <button type="button" class="tile-oscuro" data-filtro-tipo="rsvp_evento" title="Eventos y encuestas">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                    </svg>
+                    <span>Event</span>
+                  </button>
+                </div>
+
+                <div class="fila-sparkline-detalle">
+                  <div class="caja-sparkline">
+                    <canvas id="canvas-mini-spark"></canvas>
+                  </div>
+                  <button type="button" class="btn-pastilla-oscura" data-ir-vista="pulso">
+                    Ver<br>detalle
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- FILA CENTRAL HERO -->
+        <article class="tarjeta-cristal tarjeta-hero-central">
+          <div class="cinta-fuente-tarjeta">
+            <span class="insignia-fuente rest">PANORAMA ACUMULADO</span>
+            <span class="insignia-fuente ws">PULSO EN VIVO</span>
+            <span class="nota-cinta">Canales principales, evolución diaria y ánimo de la conversación</span>
+          </div>
+
+          <div class="rejilla-hero-tres-zonas">
+            <div class="zona-hexagono">
+              <div id="contenedor-hexagono-svg" class="contenedor-hexagono-svg" aria-label="Comparativa de 6 canales">
+              </div>
+              <div class="leyenda-hexagono">
+                <span><i class="dot-cian"></i> Interacciones</span>
+                <span><i class="dot-magenta"></i> Reacciones recibidas</span>
+              </div>
+            </div>
+
+            <div class="zona-ola-central">
+              <div class="lienzo-ola-wrap">
+                <canvas id="canvas-ola-principal"></canvas>
+              </div>
+            </div>
+
+            <div class="zona-balance-derecha">
+              <div class="barras-semana-mini" id="barras-semana-mini" aria-label="Actividad de lunes a domingo"></div>
+
+              <div class="bloque-cifra-estelar">
+                <span class="subtitulo-estelar">ÁNIMO GENERAL EN VIVO</span>
+                <strong class="cifra-estelar" id="hero-sentimiento-global">+0.299</strong>
+              </div>
+
+              <div class="division-tono-doble">
+                <div class="col-tono">
+                  <small>Positivas</small>
+                  <strong class="txt-positivo" id="hero-conteo-positivas">156 ↑</strong>
+                </div>
+                <div class="divisor-vertical"></div>
+                <div class="col-tono">
+                  <small>Negativas</small>
+                  <strong class="txt-negativo" id="hero-conteo-negativas">51 ↓</strong>
+                </div>
+              </div>
+
+              <div class="notas-mini-leyenda">
+                <div>
+                  <span class="circulo-nota cian"></span>
+                  <small id="nota-neutras-redis">Conversaciones neutrales equilibradas</small>
+                </div>
+                <div>
+                  <span class="circulo-nota rosa"></span>
+                  <small id="nota-cuarentena-tidb">793 registros externos en revisión</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- FILA INFERIOR -->
+        <div class="fila-bento-inferior">
+          <article class="tarjeta-cristal tarjeta-temas-cascada">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente ws">EN VIVO · TEMAS ACTIVOS</span>
+                <h3>Temas con mayor conversación</h3>
+              </div>
+              <button type="button" class="btn-enlace-tarjeta" data-ir-vista="pulso">Horarios pico →</button>
+            </div>
+            <div id="contenedor-barras-temas" class="contenedor-barras-temas"></div>
+          </article>
+
+          <article class="tarjeta-cristal tarjeta-dona-padron">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente rest">HISTÓRICO · COMUNIDAD</span>
+                <h3 id="titulo-dona-inferior">Distribución de miembros por interés</h3>
+              </div>
+              <div class="selector-pastillas-dona">
+                <button type="button" class="pastilla-dim activa" data-dim-dona="interes_principal">Interés</button>
+                <button type="button" class="pastilla-dim" data-dim-dona="especie_fursona">Especie</button>
+                <button type="button" class="pastilla-dim" data-dim-dona="rango_edad">Edad</button>
+              </div>
+            </div>
+
+            <div class="cuerpo-dona-leyenda">
+              <div class="envoltorio-dona-centro">
+                <canvas id="canvas-dona-segmentada"></canvas>
+                <div class="etiqueta-centro-dona">
+                  <strong id="centro-dona-total">1,068</strong>
+                  <span>Miembros</span>
+                </div>
+              </div>
+              <ul id="leyenda-tira-vertical" class="leyenda-tira-vertical"></ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           VISTA 2 · PULSO EN VIVO
+           ================================================================== -->
+      <section class="vista-seccion" id="vista-pulso">
+        <div class="rejilla-kpis-cuatro">
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente ws">EN VIVO</span>
+            <strong id="pulso-kpi-total">207</strong>
+            <small>Participaciones verificadas</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente ws">EN VIVO</span>
+            <strong id="pulso-kpi-promedio">+0.299</strong>
+            <small>Índice de ánimo comunitario</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente ws">EN VIVO</span>
+            <strong id="pulso-kpi-pos-neg">156 / 0 / 51</strong>
+            <small>Positivas · Neutras · Negativas</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente ws">ACTIVIDAD RECIENTE</span>
+            <strong id="pulso-ultimo-evento">Sincronizado</strong>
+            <small>Último movimiento registrado</small>
+          </div>
+        </div>
+
+        <div class="fila-mitad-mitad">
+          <article class="tarjeta-cristal">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente ws">EN VIVO · INTENSIDAD SEMANAL</span>
+                <h3>Horarios de mayor participación</h3>
+              </div>
+              <small>Lunes a domingo · 24 horas</small>
+            </div>
+            <div id="matriz-calor-redis" class="matriz-calor-redis"></div>
+          </article>
+
+          <article class="tarjeta-cristal">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente ws">EN VIVO · ACTIVIDAD RECIENTE</span>
+                <h3>Últimas participaciones registradas</h3>
+              </div>
+              <small>Contenido privado protegido</small>
+            </div>
+            <ul id="cinta-interacciones-vivo" class="cinta-interacciones-vivo"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           VISTA 3 · ESTADÍSTICAS Y DEMOGRAFÍA
+           ================================================================== -->
+      <section class="vista-seccion" id="vista-estadisticas">
+        <div class="fila-mitad-mitad">
+          <article class="tarjeta-cristal">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente rest">HISTÓRICO · PERFIL</span>
+                <h3>Composición por grupo de edad</h3>
+              </div>
+            </div>
+            <div class="caja-grafica-estandar"><canvas id="canvas-demog-edad"></canvas></div>
+          </article>
+
+          <article class="tarjeta-cristal">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente rest">HISTÓRICO · CANALES</span>
+                <h3>Miembros por plataforma principal</h3>
+              </div>
+            </div>
+            <div class="caja-grafica-estandar"><canvas id="canvas-demog-canal"></canvas></div>
+          </article>
+        </div>
+
+        <div class="fila-mitad-mitad">
+          <article class="tarjeta-cristal">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente rest">HISTÓRICO · PARTICIPACIÓN</span>
+                <h3>Formas de participación en la comunidad</h3>
+              </div>
+            </div>
+            <div class="caja-grafica-estandar"><canvas id="canvas-demog-tipos"></canvas></div>
+          </article>
+
+          <article class="tarjeta-cristal">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente rest">HISTÓRICO · ETIQUETAS</span>
+                <h3>Etiquetas más utilizadas</h3>
+              </div>
+            </div>
+            <div class="caja-grafica-estandar"><canvas id="canvas-demog-etiquetas"></canvas></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           VISTA 4 · EXPLORADOR DE INTERACCIONES
+           ================================================================== -->
+      <section class="vista-seccion" id="vista-explorador">
+        <article class="tarjeta-cristal">
+          <div class="cabecera-tarjeta-bento">
+            <div>
+              <span class="insignia-fuente rest">HISTÓRICO · REGISTRO DE ACTIVIDAD</span>
+              <h3>Explorador de participaciones</h3>
+            </div>
+            <div class="controles-filtro-explorador">
+              <select id="filtro-exp-tema" class="select-cristal">
+                <option value="">Todos los temas</option>
+                <option value="arte_comisiones">arte_comisiones</option>
+                <option value="bienvenida">bienvenida</option>
+                <option value="cosplay_fursuit">cosplay_fursuit</option>
+                <option value="eventos_convenciones">eventos_convenciones</option>
+                <option value="memes_humor">memes_humor</option>
+                <option value="musica">musica</option>
+                <option value="reglas_moderacion">reglas_moderacion</option>
+                <option value="videojuegos">videojuegos</option>
+              </select>
+              <select id="filtro-exp-tipo" class="select-cristal">
+                <option value="">Todos los tipos</option>
+                <option value="mensaje">Mensaje</option>
+                <option value="comentario">Comentario</option>
+                <option value="reaccion">Reacción</option>
+                <option value="respuesta_encuesta">Encuesta</option>
+                <option value="rsvp_evento">Confirmación de evento</option>
+              </select>
+              <button type="button" id="btn-aplicar-explorador" class="btn-pastilla-oscura">Filtrar</button>
+            </div>
+          </div>
+
+          <div class="tabla-scroll-cristal">
+            <table class="tabla-analitica">
+              <thead>
+                <tr>
+                  <th>Folio</th>
+                  <th>Miembro</th>
+                  <th>Canal</th>
+                  <th>Tema</th>
+                  <th>Formato</th>
+                  <th>Extensión</th>
+                  <th>Ánimo</th>
+                  <th>Equipo</th>
+                  <th>Fecha y hora</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-explorador"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================================================================
+           VISTA 5 · LÍDERES Y CREADORES
+           ================================================================== -->
+      <section class="vista-seccion" id="vista-lideres">
+        <article class="tarjeta-cristal">
+          <div class="cabecera-tarjeta-bento">
+            <div>
+              <span class="insignia-fuente rest">HISTÓRICO · IMPULSORES</span>
+              <h3>Líderes activos y creadores destacados</h3>
+            </div>
+            <small>20 perfiles con mayor aporte a la conversación</small>
+          </div>
+          <div class="tabla-scroll-cristal">
+            <table class="tabla-analitica">
+              <thead>
+                <tr>
+                  <th>Clave</th>
+                  <th>Miembro</th>
+                  <th>Plataforma</th>
+                  <th>Perfil e interés</th>
+                  <th>Creador</th>
+                  <th>Aportes</th>
+                  <th>Mensajes 30d</th>
+                  <th>Reacciones 30d</th>
+                  <th>Ánimo</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-lideres"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================================================================
+           VISTA 6 · RETENCIÓN Y CUIDADO
+           ================================================================== -->
+      <section class="vista-seccion" id="vista-retencion">
+        <div class="rejilla-kpis-cuatro">
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente rest">COMUNIDAD</span>
+            <strong id="ret-activos">390</strong>
+            <small>Miembros constantes</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente ws">ATENCIÓN PRIORITARIA</span>
+            <strong id="ret-riesgo">421</strong>
+            <small>En riesgo de alejarse</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente rest">COMUNIDAD</span>
+            <strong id="ret-inactivos">257</strong>
+            <small>Sin actividad reciente</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente rest">TALENTO CREATIVO</span>
+            <strong id="ret-artistas">259</strong>
+            <small>Artistas e ilustradores</small>
+          </div>
+        </div>
+
+        <article class="tarjeta-cristal">
+          <div class="cabecera-tarjeta-bento">
+            <div>
+              <span class="insignia-fuente rest">HISTÓRICO · SEGUIMIENTO OPORTUNO</span>
+              <h3>Miembros prioritarios para reconectar</h3>
+            </div>
+            <small>Ordenados por ánimo más delicado · Ubicación privada protegida</small>
+          </div>
+          <div class="tabla-scroll-cristal">
+            <table class="tabla-analitica">
+              <thead>
+                <tr>
+                  <th>Clave</th>
+                  <th>Miembro</th>
+                  <th>Canal habitual</th>
+                  <th>Interés principal</th>
+                  <th>Edad</th>
+                  <th>Mensajes 30d</th>
+                  <th>Ánimo</th>
+                  <th>Última visita</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-riesgo"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================================================================
+           VISTA 7 · SEDES Y CALIDAD DE DATOS
+           ================================================================== -->
+      <section class="vista-seccion" id="vista-geografia">
+        <div class="rejilla-kpis-cuatro">
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente rest">REVISIÓN DE CALIDAD</span>
+            <strong id="etl-recibidos">2,068</strong>
+            <small>Registros totales analizados</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente rest">REGISTROS VERIFICADOS</span>
+            <strong id="etl-aceptados">1,275</strong>
+            <small>Integrados al padrón activo</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente ws">RESGUARDADOS</span>
+            <strong id="etl-cuarentena">793</strong>
+            <small>Separados por cuenta no registrada</small>
+          </div>
+          <div class="tarjeta-cristal kpi-compacto">
+            <span class="insignia-fuente rest">PRIVACIDAD ACTIVA</span>
+            <strong id="etl-privacidad">171 protegidos</strong>
+            <small>Ubicación oculta por preferencia</small>
+          </div>
+        </div>
+
+        <div class="fila-sedes-especial">
+          <article class="tarjeta-cristal tarjeta-orbe-mapa">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente rest">HISTÓRICO · SEDES PARA ENCUENTROS</span>
+                <h3>Radar geográfico de ciudades con permiso activo</h3>
+              </div>
+              <div class="selector-pastillas-dona" role="group" aria-label="Estilo de mapa">
+                <button type="button" class="pastilla-mapa activa" data-estilo-mapa="claro">Mapa claro</button>
+                <button type="button" class="pastilla-mapa" data-estilo-mapa="satelite">Satélite</button>
+                <button type="button" class="pastilla-mapa" data-estilo-mapa="global">Vista general</button>
+              </div>
+            </div>
+
+            <div class="marco-radar-mapa" id="marco-radar-mapa">
+              <div id="cargador-mapa" class="cargador-interno-mapa">
+                <span class="aro-mini-carga"></span>
+                <small>Cargando cartografía regional...</small>
+              </div>
+              <div class="aro-decorativo-mapa" aria-hidden="true"></div>
+              <div id="mapa-leaflet-ciudades" class="mapa-portal-oval"></div>
+            </div>
+
+            <div id="chips-ciudades-rapidas" class="chips-ciudades-rapidas"></div>
+          </article>
+
+          <article class="tarjeta-cristal">
+            <div class="cabecera-tarjeta-bento">
+              <div>
+                <span class="insignia-fuente rest">HISTÓRICO · PLANEACIÓN REGIONAL</span>
+                <h3>Ciudades recomendadas para eventos</h3>
+              </div>
+              <small>Haz clic en una ciudad para enfocarla</small>
+            </div>
+            <div class="tabla-scroll-cristal">
+              <table class="tabla-analitica">
+                <thead>
+                  <tr>
+                    <th>Ciudad</th>
+                    <th>País</th>
+                    <th>Miembros</th>
+                    <th>Activos</th>
+                    <th>Artistas</th>
+                    <th>Eventos</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-ciudades"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="contenedor-toasts" class="contenedor-toasts" aria-live="polite"></div>
+</body>
+
+</html>
